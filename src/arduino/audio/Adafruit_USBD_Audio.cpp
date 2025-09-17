@@ -467,11 +467,11 @@ uint16_t Adafruit_USBD_Audio::interfaceDescriptor(uint8_t *buf, uint16_t bufsize
 
   // Setup endpints and interfaces
   if (isHeadset() && _desc_len==0) {
-    _itfnum_mic = TinyUSBDevice.allocInterface(); // input interface
     _itfnum_spk = TinyUSBDevice.allocInterface(); // output interface
-    _ep_mic = TinyUSBDevice.allocEndpoint(TUSB_DIR_IN); // intput
-    _ep_int = TinyUSBDevice.allocEndpoint(TUSB_DIR_IN); // input 
     _ep_spk = TinyUSBDevice.allocEndpoint(TUSB_DIR_OUT); // output
+    _ep_int = TinyUSBDevice.allocEndpoint(TUSB_DIR_IN); // input 
+    _itfnum_mic = TinyUSBDevice.allocInterface(); // input interface
+    _ep_mic = TinyUSBDevice.allocEndpoint(TUSB_DIR_IN); // intput
     _itf_number_total += 2;
   } else  if (isMicrophone() && _desc_len==0) {
     _itfnum_mic = TinyUSBDevice.allocInterface();
@@ -693,11 +693,6 @@ void Adafruit_USBD_Audio::interfaceDescriptorHeadset(uint8_t *buf, uint8_t total
   uint8_t d5[] = {TUD_AUDIO_DESC_OUTPUT_TERM(/*_termid*/ UAC2_ENTITY_MIC_OUTPUT_TERMINAL, /*_termtype*/ AUDIO_TERM_TYPE_USB_STREAMING, /*_assocTerm*/ 00, /*_srcid*/ UAC2_ENTITY_MIC_INPUT_TERMINAL, /*_clkid*/ UAC2_ENTITY_CLOCK, /*_ctrl*/ 0x0000, /*_stridx*/ 0x00)};
   append(buf, d5, sizeof(d5));
 
-    /* Standard AC Interrupt Endpoint Descriptor(4.8.2.1) */
-    // TUD_AUDIO_DESC_STD_AC_INT_EP(/*_ep*/ _epint, /*_interval*/ 0x01), 
-  uint8_t d6[] = {TUD_AUDIO_DESC_STD_AC_INT_EP(/*_ep*/ _ep_int, /*_interval*/ 0x01)};
-  append(buf, d6, sizeof(d6));
-
 // -- SPK ---
 
     /* Standard AS Interface Descriptor(4.9.1) */
@@ -735,6 +730,11 @@ void Adafruit_USBD_Audio::interfaceDescriptorHeadset(uint8_t *buf, uint8_t total
   uint8_t d12[] = {TUD_AUDIO_DESC_CS_AS_ISO_EP(/*_attr*/ AUDIO_CS_AS_ISO_DATA_EP_ATT_NON_MAX_PACKETS_OK, /*_ctrl*/ AUDIO_CTRL_NONE, /*_lockdelayunit*/ AUDIO_CS_AS_ISO_DATA_EP_LOCK_DELAY_UNIT_MILLISEC, /*_lockdelay*/ 0x0001)};
   append(buf, d12, sizeof(d12));
 
+    /* Standard AC Interrupt Endpoint Descriptor(4.8.2.1) */
+    // TUD_AUDIO_DESC_STD_AC_INT_EP(/*_ep*/ _epint, /*_interval*/ 0x01), 
+  uint8_t d6[] = {TUD_AUDIO_DESC_STD_AC_INT_EP(/*_ep*/ _ep_int, /*_interval*/ 0x01)};
+  append(buf, d6, sizeof(d6));
+  
 // -- MIC ---
     /* Standard AS Interface Descriptor(4.9.1) */
     /* Interface 2, Alternate 0 - default alternate setting with 0 bandwidth */
